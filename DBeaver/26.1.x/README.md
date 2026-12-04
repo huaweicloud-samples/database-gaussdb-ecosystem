@@ -1,6 +1,6 @@
 # DBeaver 26.1.5 GaussDB 增强版使用指南
 
-应用构建：`26.1.5.20261105r3`；交付修订：`20261105-r3`；更新日期：2026-11-05。R3 修复分区属性、二级分区导航及刷新，并交付麒麟 V10 x86_64 和 ARM64 两种客户端。
+应用构建：`26.1.5.202611270250`；生态仓发布标签：`dbeaver-gaussdb-26.1.5-20261204`；更新日期：2026-12-04。发布附件保留已验收归档的 `20261130-package-list` 文件名，提供 Linux x86_64、Linux ARM64/aarch64、Windows x86_64 便携包及当前用户安装包。
 
 ## 1. 概述
 
@@ -17,16 +17,18 @@
 - 调试结束后的提交或回滚选择。
 - Package 规格、包体及整体编译，编译错误定位和批量删除。
 - 分区表的分区方式、分区键、一级及二级分区列表、边界与刷新。
+- 低权限用户无法读取可选 `pg_object` 目录时，Package 列表回退到基础 `gs_package` 目录，不因可选联表失败而显示为空。
+- 调试完成结果视图保留 `IN` / `INOUT` 输入及 `OUT` / `INOUT` 输出；游标输出显示 JDBC 返回的游标名称。
+- GaussDB DDM（M 协议端口）连接入口、逻辑表元数据与分页查询，以及 GaussDB 128 位 `LARGE SEQUENCE` 属性和 DDL 展示。
 
 源码基线：
 
-- [本次完整增强源码（生态仓 Release 附件）](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-gaussdb-enhanced-source-20261105-r3.tar.gz)
-- 本轮 Java 功能修订：`83c09896ee825b0b10c2462ef10001733128d087`；完整交付源码修订见 [SOURCE-REVISIONS.json](./SOURCE-REVISIONS.json)。
+- [本次完整增强源码（生态仓 Release 附件）](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-gaussdb-enhanced-source-20261204.tar.gz)
+- 源码归档以 `5065375f8143f2e2d651a106bcfe332b759fb3c8` 为基线，并显式记录 46 个随构建交付的工作树变更；完整组件记录见 [SOURCE-REVISIONS.json](./SOURCE-REVISIONS.json)，逐文件摘要见归档内 `SOURCE-MANIFEST.json`。
 - [独立测试工程](https://github.com/jarrenL/gaussdb-dbeaver-tests)
-- 测试修订：`96690286a163c0f3898fab3d3877098520384f3d`
 
-- [图形界面操作手册（在线阅读，含截图）](./GAUSSDB_GUI_OPERATION_MANUAL.md)
-- [详细操作手册 V1.11（Word，直接下载）](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/GaussDB_DBeaver_Debug_and_Package_Manual_20261105.docx)
+- [既有 R3 图形界面操作指南（在线阅读，含历史截图）](./GAUSSDB_GUI_OPERATION_MANUAL.md)
+- [当前连接、调试、Package 与 DDM 操作手册 V1.12（Word，直接下载）](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/GaussDB_DBeaver_Debug_and_Package_Manual_20261121.docx)
 - [源码组件与修订记录](./SOURCE-REVISIONS.json)
 
 ## 2. 适用范围
@@ -34,7 +36,7 @@
 | 项目 | 当前发布范围 |
 | --- | --- |
 | 客户端版本 | DBeaver 26.1.5 GaussDB 增强版 |
-| 客户端系统 | 麒麟 V10 x86_64、ARM64/aarch64；分别提供对应架构的归档 |
+| 客户端系统 | Linux x86_64、Linux ARM64/aarch64、Windows x86_64；Windows 不提供 ARM64 原生包 |
 | 已验数据库 | GaussDB 507 A/M 真实连接；分区展示与刷新使用 507 集中式 ORA，范围见第 9 节 |
 | 数据库兼容模式 | 支持识别 ORA/A、MYSQL/B、TD/C、PG、M；具体功能按服务端能力开放 |
 | PL/SQL 调试 | 服务端具备 `DBE_PLDEBUGGER` 接口且用户有相应权限时开放 |
@@ -44,23 +46,25 @@ M 兼容模式支持连接、对象浏览和基础 SQL 操作，但不声明支�
 
 ## 3. 下载与完整性校验
 
-本次生态仓 Release 提供两种架构的客户端、对应产品文件清单、完整增强源码和独立 Word 手册。先执行 `uname -m`，选择匹配的客户端：
+本次生态仓 Release 提供四个客户端二进制、三个产品文件清单、完整增强源码和独立 Word 手册。Linux 先执行 `uname -m`；Windows 本轮只提供 x86_64 包：
 
-| `uname -m` | 客户端下载 | 产品文件清单 |
+| 平台 | 客户端下载 | 产品文件清单 |
 | --- | --- | --- |
-| `x86_64` | [Linux x86_64 客户端](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261105-r3.tar.gz) | [x86_64 清单](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261105-r3.PRODUCT-MANIFEST.json) |
-| `aarch64` | [Linux ARM64 客户端](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261105-r3.tar.gz) | [ARM64 清单](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261105-r3.PRODUCT-MANIFEST.json) |
+| Linux `x86_64` | [Linux x86_64 客户端](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261130-package-list.tar.gz) | [Linux x86_64 清单](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261130-package-list.PRODUCT-MANIFEST.json) |
+| Linux `aarch64` | [Linux ARM64 客户端](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261130-package-list.tar.gz) | [Linux ARM64 清单](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261130-package-list.PRODUCT-MANIFEST.json) |
+| Windows x86_64 便携版 | [ZIP](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list.zip) | [Windows x86_64 清单](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list.PRODUCT-MANIFEST.json) |
+| Windows x86_64 当前用户安装版 | [Setup EXE](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list-setup.exe) | [同一 Windows x86_64 清单](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list.PRODUCT-MANIFEST.json) |
 
-- [Release 页面](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/tag/dbeaver-gaussdb-26.1.5-kylin-20261105-r3)
-- [SHA256SUMS](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/SHA256SUMS)
-- [完整增强源码（含匹配的 dbeaver-common）](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-gaussdb-enhanced-source-20261105-r3.tar.gz)
-- [连接与调试操作手册 V1.11（Word）](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/GaussDB_DBeaver_Debug_and_Package_Manual_20261105.docx)
+- [Release 页面](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/tag/dbeaver-gaussdb-26.1.5-20261204)
+- [SHA256SUMS](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/SHA256SUMS)
+- [完整增强源码（含匹配的 dbeaver-common）](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-gaussdb-enhanced-source-20261204.tar.gz)
+- [当前连接、调试、Package 与 DDM 操作手册 V1.12（Word）](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/GaussDB_DBeaver_Debug_and_Package_Manual_20261121.docx)
 
-独立 Word 附件采用英文文件名以兼容下载平台，正文仍为中文；安装包内保留中文手册文件名。Word 本轮更新至 V1.11（49 页、30 图），更新统一入口的完整连接流程、驱动类、M 选项、JDBC 属性和分区操作图示；在线步骤及两种架构截图见本指南第 8 节。
+独立 Word 附件采用英文文件名以兼容下载平台，正文为中文；客户端归档内仍保留中文文件名。当前 V1.12 附件覆盖统一连接入口、驱动与 JDBC 参数、调试、Package、分区和 DDM 操作。第 8 节截图保留为既有 R3 图形验收参考，不表示每张图都在本轮重新拍摄。客户端归档内的旧发布链接是构建时快照；当前包、校验文件和源码附件以本节为准。
 
 普通安装只需对应架构的客户端；操作时可参照在线指南或 Word 手册。需要自行编译或审阅实现时，再下载完整增强源码。
 
-GitHub Release 页面自动提供的 **Source code (zip/tar.gz)** 是生态仓本身的文档树快照。要获取本增强版 DBeaver 源码，请下载上述显式命名的 `dbeaver-gaussdb-enhanced-source-20261105-r3.tar.gz`；其中包含完整 `dbeaver/`、精确匹配的 `dbeaver-common/` 和逐文件哈希记录 `SOURCE-MANIFEST.json`。
+GitHub Release 页面自动提供的 **Source code (zip/tar.gz)** 是生态仓本身的文档树快照。要获取本增强版 DBeaver 源码，请下载上述显式命名的 `dbeaver-gaussdb-enhanced-source-20261204.tar.gz`；其中包含完整 `dbeaver/`、精确匹配的 `dbeaver-common/` 和逐文件哈希记录 `SOURCE-MANIFEST.json`。
 
 将所选客户端和 `SHA256SUMS` 放在同一目录，执行以下命令核对已下载文件。每个已下载文件都应显示 `OK`；未下载的其他架构及附件通过 `--ignore-missing` 跳过。发布文件的预期摘要以本次 Release 的 `SHA256SUMS` 为准。
 
@@ -69,38 +73,63 @@ uname -m
 sha256sum --ignore-missing -c SHA256SUMS
 ```
 
+Windows PowerShell 可按 `SHA256SUMS` 自动核对已下载的 ZIP 或 EXE（把 `$asset` 改为实际文件名）：
+
+```powershell
+$asset = 'dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list.zip'
+$expected = @{}
+Get-Content .\SHA256SUMS | ForEach-Object {
+    if ($_ -match '^([0-9a-fA-F]{64})\s+\*?(.+)$') { $expected[$Matches[2]] = $Matches[1].ToLowerInvariant() }
+}
+$actual = (Get-FileHash ".\$asset" -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($actual -ne $expected[$asset]) { throw "SHA-256 mismatch: $asset" }
+"OK: $asset"
+```
+
 ## 4. 安装与启动
 
-本发布包为免安装归档，内置 Java 21 运行环境。建议解压到新目录，不要覆盖正在使用的旧目录。
+所有客户端均内置 Java 21。建议解压或安装到新目录，不要覆盖正在使用的旧目录。
 
 x86_64 机器：
 
 ```bash
-tar -xzf dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261105-r3.tar.gz
-cd dbeaver
-./dbeaver
+mkdir dbeaver-gaussdb-linux-x86_64
+tar -xzf dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261130-package-list.tar.gz -C dbeaver-gaussdb-linux-x86_64
+cd dbeaver-gaussdb-linux-x86_64
+./dbeaver/dbeaver
 ```
 
 ARM64/aarch64 机器使用另一份归档：
 
 ```bash
-tar -xzf dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261105-r3.tar.gz
-cd dbeaver
-./dbeaver
+mkdir dbeaver-gaussdb-linux-aarch64
+tar -xzf dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261130-package-list.tar.gz -C dbeaver-gaussdb-linux-aarch64
+cd dbeaver-gaussdb-linux-aarch64
+./dbeaver/dbeaver
 ```
 
 如果启动文件没有执行权限：
 
 ```bash
-chmod +x dbeaver
-./dbeaver
+chmod +x dbeaver/dbeaver
+./dbeaver/dbeaver
 ```
 
 需要强制使用简体中文启动时：
 
 ```bash
-./dbeaver -nl zh
+./dbeaver/dbeaver -nl zh
 ```
+
+Windows 便携版 ZIP 的顶层目录是 `dbeaver/`。使用全新目标目录解压，并显式指定独立工作区：
+
+```powershell
+$destination = "$env:LOCALAPPDATA\GaussDBClient-20261204"
+Expand-Archive .\dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list.zip -DestinationPath $destination
+& "$destination\dbeaver\dbeaver.exe" -data "$env:LOCALAPPDATA\DBeaver-GaussDB\workspace"
+```
+
+Setup EXE 为当前用户安装，不申请管理员权限；版本目录已存在时会拒绝覆盖。卸载程序只删除安装清单中的程序文件，不递归删除工作区或用户后来添加的文件。Windows 包未签名，SmartScreen 或企业终端策略可能拦截；先核对 SHA-256，并按组织的软件准入流程处理，不要为安装而关闭系统防护。
 
 ![简体中文配置](./imgs/language-config.png)
 
@@ -266,31 +295,21 @@ Package 内的成员不属于 Schema 下的独立“存储过程／函数”列�
 
 ## 9. 验证结果
 
-### 9.1 本轮 R3 验证
+### 9.1 2026-12-04 发布验证
 
-- 修复表结构页丢失分区属性的问题，展示真实列名组成的分区依据；一级边界与二级分区策略分别读取，INTERVAL 自动分区使用范围边界形式显示。
-- 修复继承导航树后丢失二级分区入口的问题；只为 GaussDB 显式注册物理子分区节点，保留 PostgreSQL 原有导航配置。
-- 修复刷新后保留旧子分区缓存的问题；刷新从 `pg_partition` 读取新对象并更新父节点缓存，不再把分区 OID 当作 `pg_class` 表 OID 查询。
-- 主工程 OSGi JUnit 回归共 **3197 项：3013 通过、184 按条件跳过、0 失败、0 错误**；新增 15 项分区、7 项驱动入口及旧连接兼容、37 项连接参数校验，以及 1 项统一入口执行上下文回归。该完整回归运行于构建机，未宣称全部在 ARM 上重跑。
-- 43 项打包脚本检查通过，204 个产品构建模块成功；两个架构的归档分别完成重新解压和 1202 项应用文件清单核对。
-- 两种架构均在麒麟 Linux Advanced Server V10（Lance）容器中运行真实图形客户端，连接同一 GaussDB 507 集中式 ORA 库。x86_64 用户态通过宿主机指令转译运行，ARM64 使用原生 ARM64 用户态；两者共享宿主机 LinuxKit 内核。
+- 应用构建 `26.1.5.202611270250` 的 210 个 Tycho 产品模块构建成功；GaussDB 调试 OSGi 测试共 **669 项：492 通过、177 按条件跳过、0 失败、0 错误**。
+- 43 项跨平台打包检查全部通过。Linux x86_64 和 ARM64 产品清单各包含 1202 项，Windows x86_64 产品清单包含 1302 项；Release 为每份清单和二进制提供独立 SHA-256。
+- Windows 与 Linux 中四个 GaussDB bundle 及共享 PostgreSQL、导航和调试 bundle 的版本与字节摘要一致；干净产品不包含测试插件或测试注册。
+- 在真实 GaussDB 507 集中式 ORA 隔离账号上，先用旧包复现“基础 `gs_package` 可读但可选 `pg_object` 被拒绝时 Package 节点为空”，再用当前 Linux x86_64 包验证回退后能展开同一 Package；Linux ARM64 包也验证到 Package 成员。
+- 调试完成结果在 507 ORA 隔离过程上验证了 `IN`、`INOUT`、普通 `OUT` 和游标 `OUT` 的显示，并分别验证剩余事务回滚与提交路径。
+- Windows ZIP 在 Windows 11 ARM64 的 x64 仿真环境中完成来宾侧 SHA-256、解压及内置 Temurin `21.0.12.1+1-LTS` 启动冒烟；该结果不等同于原生 x86_64 Windows 的完整 GUI、安装或数据库验收。
 
-| 本轮客户端检查 | x86_64 | ARM64 |
-| --- | --- | --- |
-| 启动、数据库连接 | 通过 | 通过 |
-| 新建连接仅一个 GaussDB，A/M 实库连接及 M 功能门控 | 通过 | 通过 |
-| M 复选项保存及重开、URL 参数冲突提示、驱动类和 JDBC 属性页 | 通过 | 通过 |
-| RANGE、LIST、HASH、INTERVAL、带引号列名、普通表及二级分区表，共七表矩阵 | 通过 | 通过 |
-| 一级分区展开、子分区入口、属性页子分区列表与边界 | 通过 | 通过 |
-| 叶子节点隐藏空的下一级入口 | 通过 | 通过 |
-| 同一连接保持缓存，新增子分区后 F5，树和列表从 2 项变为 3 项 | 通过 | 通过 |
-| 删除该子分区后 F5，树和列表从 3 项恢复为 2 项 | 通过 | 通过 |
-
-七表的实际元数据、属性描述符和边界结果逐行一致；两份产品中 451 个同名共享 JAR 字节一致。本轮 ARM 验证范围是上述图形界面与元数据冒烟对照，不表示全部调试、Package 用例或客户桌面云场景已在 ARM 完成验收。
+第 8 节中的分区和连接截图来自既有 R3 图形验收，继续用于说明操作位置；它们不是本轮重新拍摄的结果。本轮 Linux GUI 新增验收聚焦低权限 Package 导航，既有分区验证结论不因此扩大。
 
 ## 10. 当前边界
 
-- 本 Release 提供麒麟 V10 x86_64 和 ARM64/aarch64 包，不提供本轮未构建及验收的 Windows、macOS 包。
+- 本 Release 提供 Linux x86_64、Linux ARM64/aarch64，以及未签名的 Windows x86_64 ZIP 和当前用户安装包；不提供 Windows ARM64 原生包或 macOS 包。
+- Windows 当前只完成归档、清单、内置 Java 和跨平台 bundle 一致性检查；未完成 Setup EXE 安装/卸载、交互式 GUI 和数据库连接验收。Windows 11 ARM 的 x64 仿真冒烟不能替代原生 x86_64 Windows 或客户环境准入。
 - 对象参数操作限于上述复合类型样例，不声明所有用户定义对象、数组或 domain 类型均已图形验收。本轮 ARM 验证范围见第 9.1 节；两种容器结果均不替代客户物理机、原生麒麟内核或桌面云准入验收。
 - 包内本地重建的 Linux 原生库未进行数字签名，请以本页公布的 SHA-256 和产品文件清单校验完整性。
 - GaussDB JDBC 驱动、`gs_dump`、`gs_restore` 等数据库原生工具不随客户端分发。
@@ -312,13 +331,13 @@ java -version
 mvn -v
 mvn -f product/aggregate/pom.xml -Pproduct-dbeaver-ce package \
   -DskipTests=true -Dskip-checkstyle=true -Dspotless.check.skip=true \
-  -DforceContextQualifier=20261105r3 \
-  -Dbuild-timestamp=20261105r3
+  -DforceContextQualifier=202611270250 \
+  -Dbuild-timestamp=202611270250
 ```
 
-本次应用构建限定符为 `20261105r3`，交付修订为 `20261105-r3`。`-DskipTests=true` 仅用于打包，不表示执行了测试。构建需要 Maven/P2 依赖可访问，或事先准备齐全并匹配的离线依赖缓存；只下载源码不能保证完全离线自动构建。
+本次应用构建限定符为 `202611270250`，Release 标签为 `dbeaver-gaussdb-26.1.5-20261204`。`-DskipTests=true` 仅用于打包，不表示执行了测试。构建需要 Maven/P2 依赖可访问，或事先准备齐全并匹配的离线依赖缓存；只下载源码不能保证完全离线自动构建。
 
-该命令生成 Java/Eclipse 产品。复现本次麒麟归档还需要匹配架构的原生库、固定版本的 SWT／Equinox 源码、JRE、Node.js 22+ 及组装工具，具体见源码内 `product/community/kylin/README.zh-CN.md` 和 `THIRD-PARTY-SOURCES.md`。源码可复核与目标平台构建验证不等于重新构建文件必然逐字节相同。客户日常操作以本页链接的 V1.11 操作手册为准；源码构建步骤见所附构建说明。
+该命令生成 Java/Eclipse 产品。复现 Linux 归档还需要匹配架构的原生库、固定版本的 SWT／Equinox 源码、JRE、Node.js 22+ 及组装工具；Windows x86_64 还需要匹配的 Temurin JRE 和 NSIS。具体见源码内 `product/community/kylin/README.zh-CN.md`、`product/community/windows/README.md` 和 `THIRD-PARTY-SOURCES.md`。源码可复核与目标平台构建验证不等于重新构建文件必然逐字节相同。客户日常操作以本页链接的 V1.12 操作手册为准；客户端归档内的旧发布链接仅是构建时快照，当前包下载、校验文件和源码附件以本页第 3 节为准。
 
 ## 12. 许可证
 

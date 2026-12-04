@@ -1,6 +1,6 @@
 # DBeaver 26.1.5 GaussDB Enhanced Edition Guide
 
-Application build: `26.1.5.20261105r3`; delivery revision: `20261105-r3`; updated on 2026-11-05. R3 fixes partition properties, subpartition navigation and refresh, and delivers both Kylin V10 x86_64 and ARM64 clients.
+Application build: `26.1.5.202611270250`; ecosystem release tag: `dbeaver-gaussdb-26.1.5-20261204`; updated on 2026-12-04. Assets retain the accepted archives' `20261130-package-list` filenames and provide Linux x86_64, Linux ARM64/aarch64, a portable Windows x86_64 ZIP, and a per-user Windows installer.
 
 ## 1. Overview
 
@@ -17,16 +17,18 @@ It reuses the official DBeaver object model, SQL editor, Eclipse RCP platform, a
 - Commit or rollback selection when a debug session finishes.
 - Package specification, body, and full compilation, compile-error navigation, and batch deletion.
 - Partitioning strategy and keys, physical partitions and subpartitions, boundaries, and refresh.
+- Package discovery that falls back to the base `gs_package` catalog when a low-privilege account cannot read the optional `pg_object` catalog, instead of showing an empty Package node.
+- A completed-debug result view that retains `IN` / `INOUT` inputs and `OUT` / `INOUT` outputs; cursor outputs show the cursor name returned by JDBC.
+- A GaussDB DDM entry for M-protocol endpoints, logical-table metadata and paged queries, plus GaussDB signed-128-bit `LARGE SEQUENCE` properties and DDL.
 
 Source baselines:
 
-- [Complete enhanced source in this ecosystem release](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-gaussdb-enhanced-source-20261105-r3.tar.gz)
-- Java functional revision: `83c09896ee825b0b10c2462ef10001733128d087`; see [SOURCE-REVISIONS.json](./SOURCE-REVISIONS.json) for the complete delivered-source revision.
+- [Complete enhanced source in this ecosystem release](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-gaussdb-enhanced-source-20261204.tar.gz)
+- The source archive uses `5065375f8143f2e2d651a106bcfe332b759fb3c8` as its base and explicitly records the 46 working-tree changes delivered in the build. See [SOURCE-REVISIONS.json](./SOURCE-REVISIONS.json) for components and the archive's `SOURCE-MANIFEST.json` for per-file digests.
 - [Independent test project](https://github.com/jarrenL/gaussdb-dbeaver-tests)
-- Test revision: `96690286a163c0f3898fab3d3877098520384f3d`
 
-- [Illustrated GUI operation manual (Chinese)](./GAUSSDB_GUI_OPERATION_MANUAL.md)
-- [Detailed V1.11 operation manual (Word download)](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/GaussDB_DBeaver_Debug_and_Package_Manual_20261105.docx)
+- [Existing R3 illustrated GUI guide (Chinese, historical screenshots)](./GAUSSDB_GUI_OPERATION_MANUAL.md)
+- [Current connection, debugging, Package, and DDM manual (V1.12, Chinese Word download)](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/GaussDB_DBeaver_Debug_and_Package_Manual_20261121.docx)
 - [Source components and revisions](./SOURCE-REVISIONS.json)
 
 ## 2. Scope
@@ -34,7 +36,7 @@ Source baselines:
 | Item | Current release scope |
 | --- | --- |
 | Client version | DBeaver 26.1.5 GaussDB Enhanced Edition |
-| Client platform | Kylin V10 x86_64 and ARM64/aarch64, with separate architecture-specific archives |
+| Client platform | Linux x86_64, Linux ARM64/aarch64, and Windows x86_64; there is no native Windows ARM64 package |
 | Validated database | Real GaussDB 507 A/M connections; partition and refresh checks use centralized 507 ORA. See section 9 for scope |
 | Compatibility modes | Detects ORA/A, MYSQL/B, TD/C, PG, and M; features are enabled according to server capabilities |
 | PL/SQL debugging | Enabled when the server provides the required `DBE_PLDEBUGGER` signatures and the current user has permission |
@@ -44,23 +46,25 @@ M compatibility mode supports connections, object browsing, and basic SQL operat
 
 ## 3. Download and integrity verification
 
-This ecosystem release provides clients for both architectures, matching product manifests, complete enhanced source, and a standalone Word manual. Run `uname -m` and choose the matching archive:
+This ecosystem release provides four client binaries, three product manifests, complete enhanced source, and a standalone Word manual. Run `uname -m` on Linux; this round provides Windows x86_64 only:
 
-| `uname -m` | Client download | Product manifest |
+| Platform | Client download | Product manifest |
 | --- | --- | --- |
-| `x86_64` | [Linux x86_64 client](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261105-r3.tar.gz) | [x86_64 manifest](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261105-r3.PRODUCT-MANIFEST.json) |
-| `aarch64` | [Linux ARM64 client](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261105-r3.tar.gz) | [ARM64 manifest](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261105-r3.PRODUCT-MANIFEST.json) |
+| Linux `x86_64` | [Linux x86_64 client](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261130-package-list.tar.gz) | [Linux x86_64 manifest](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261130-package-list.PRODUCT-MANIFEST.json) |
+| Linux `aarch64` | [Linux ARM64 client](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261130-package-list.tar.gz) | [Linux ARM64 manifest](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261130-package-list.PRODUCT-MANIFEST.json) |
+| Windows x86_64 portable | [ZIP](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list.zip) | [Windows x86_64 manifest](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list.PRODUCT-MANIFEST.json) |
+| Windows x86_64 per-user installer | [Setup EXE](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list-setup.exe) | [Same Windows x86_64 manifest](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list.PRODUCT-MANIFEST.json) |
 
-- [Release page](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/tag/dbeaver-gaussdb-26.1.5-kylin-20261105-r3)
-- [SHA256SUMS](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/SHA256SUMS)
-- [Complete enhanced source, including matching dbeaver-common](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/dbeaver-gaussdb-enhanced-source-20261105-r3.tar.gz)
-- [V1.11 connection and debugging manual (Word)](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-kylin-20261105-r3/GaussDB_DBeaver_Debug_and_Package_Manual_20261105.docx)
+- [Release page](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/tag/dbeaver-gaussdb-26.1.5-20261204)
+- [SHA256SUMS](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/SHA256SUMS)
+- [Complete enhanced source, including matching dbeaver-common](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/dbeaver-gaussdb-enhanced-source-20261204.tar.gz)
+- [Current V1.12 connection, debugging, Package, and DDM manual (Chinese Word)](https://github.com/huaweicloud-samples/database-gaussdb-ecosystem/releases/download/dbeaver-gaussdb-26.1.5-20261204/GaussDB_DBeaver_Debug_and_Package_Manual_20261121.docx)
 
-The standalone Word asset has an ASCII filename for download compatibility and Chinese content. The client archive retains the Chinese filename. Word is updated to V1.11 with current unified-connection workflow, driver-class and JDBC-option screenshots, and illustrated partition instructions. The online steps and screenshots for both architectures are in section 8 of this guide.
+The standalone Word asset has an ASCII filename for download compatibility and Chinese content; client archives retain a Chinese filename. The current V1.12 attachment covers the unified connection flow, driver and JDBC settings, debugging, Package, partitioning, and DDM. Section 8 retains existing R3 screenshots as an operation reference; it does not imply that every image was recaptured in this round. Older release links embedded in unchanged client archives are build-time snapshots; this section is canonical for current packages, checksums, and source attachments.
 
 For installation, download the appropriate client and use the online or Word guide. Download the complete source archive when building or reviewing the implementation.
 
-The default **Source code (zip/tar.gz)** links on the GitHub Release page archive the ecosystem documentation repository. For the enhanced DBeaver source, use the explicitly named `dbeaver-gaussdb-enhanced-source-20261105-r3.tar.gz` above. It contains complete `dbeaver/` and matching `dbeaver-common/` trees plus a file-hash `SOURCE-MANIFEST.json`.
+The default **Source code (zip/tar.gz)** links on the GitHub Release page archive the ecosystem documentation repository. For the enhanced DBeaver source, use the explicitly named `dbeaver-gaussdb-enhanced-source-20261204.tar.gz` above. It contains complete `dbeaver/` and matching `dbeaver-common/` trees plus a file-hash `SOURCE-MANIFEST.json`.
 
 Place the selected client and `SHA256SUMS` in the same directory. Each downloaded file must report `OK`; `--ignore-missing` skips other architectures and assets that were not downloaded. Expected digests are provided by this release's `SHA256SUMS`.
 
@@ -69,38 +73,63 @@ uname -m
 sha256sum --ignore-missing -c SHA256SUMS
 ```
 
+On Windows, PowerShell can verify a downloaded ZIP or EXE against `SHA256SUMS` (set `$asset` to the actual filename):
+
+```powershell
+$asset = 'dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list.zip'
+$expected = @{}
+Get-Content .\SHA256SUMS | ForEach-Object {
+    if ($_ -match '^([0-9a-fA-F]{64})\s+\*?(.+)$') { $expected[$Matches[2]] = $Matches[1].ToLowerInvariant() }
+}
+$actual = (Get-FileHash ".\$asset" -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($actual -ne $expected[$asset]) { throw "SHA-256 mismatch: $asset" }
+"OK: $asset"
+```
+
 ## 4. Installation and startup
 
-The release is a portable archive with a bundled Java 21 runtime. Extract it into a new directory instead of overwriting an active installation.
+All clients include a Java 21 runtime. Extract or install into a new directory instead of overwriting an active installation.
 
 On x86_64:
 
 ```bash
-tar -xzf dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261105-r3.tar.gz
-cd dbeaver
-./dbeaver
+mkdir dbeaver-gaussdb-linux-x86_64
+tar -xzf dbeaver-ce-26.1.5-gaussdb-linux-x86_64-20261130-package-list.tar.gz -C dbeaver-gaussdb-linux-x86_64
+cd dbeaver-gaussdb-linux-x86_64
+./dbeaver/dbeaver
 ```
 
 On ARM64/aarch64, use the other archive:
 
 ```bash
-tar -xzf dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261105-r3.tar.gz
-cd dbeaver
-./dbeaver
+mkdir dbeaver-gaussdb-linux-aarch64
+tar -xzf dbeaver-ce-26.1.5-gaussdb-linux-aarch64-20261130-package-list.tar.gz -C dbeaver-gaussdb-linux-aarch64
+cd dbeaver-gaussdb-linux-aarch64
+./dbeaver/dbeaver
 ```
 
 If the launcher is not executable:
 
 ```bash
-chmod +x dbeaver
-./dbeaver
+chmod +x dbeaver/dbeaver
+./dbeaver/dbeaver
 ```
 
 To force Simplified Chinese at startup:
 
 ```bash
-./dbeaver -nl zh
+./dbeaver/dbeaver -nl zh
 ```
+
+The Windows ZIP has a top-level `dbeaver/` directory. Extract it into a new destination and use a separate workspace:
+
+```powershell
+$destination = "$env:LOCALAPPDATA\GaussDBClient-20261204"
+Expand-Archive .\dbeaver-ce-26.1.5-gaussdb-windows-x86_64-20261130-package-list.zip -DestinationPath $destination
+& "$destination\dbeaver\dbeaver.exe" -data "$env:LOCALAPPDATA\DBeaver-GaussDB\workspace"
+```
+
+The Setup EXE installs for the current user without requesting elevation and refuses to overwrite an existing version directory. Uninstall removes only files recorded in the installation manifest; it does not recursively delete the workspace or files added later. Windows packages are unsigned and may be blocked by SmartScreen or enterprise endpoint policy. Verify SHA-256 and follow the organization's software-approval process instead of disabling system protection.
 
 ![Simplified Chinese configuration](./imgs/language-config.png)
 
@@ -266,31 +295,21 @@ The same operation in the Kylin V10 ARM64 container:
 
 ## 9. Validation results
 
-### 9.1 R3 validation
+### 9.1 2026-12-04 release validation
 
-- Restore partition properties in the table editor and display actual, correctly quoted column names. Read a partition's own boundary separately from its subpartition strategy; automatic INTERVAL partitions use range-boundary notation.
-- Restore the subpartition tree and editor entry that was lost when the PostgreSQL navigator tree was inherited. The explicit physical-subpartition node is registered for GaussDB; PostgreSQL's original navigator remains unchanged.
-- Refresh physical partitions from `pg_partition`, replace stale objects and update the parent cache, instead of treating partition OIDs as `pg_class` table OIDs.
-- Main OSGi JUnit regression: **3,197 cases; 3,013 passed, 184 conditionally skipped, zero failures or errors**. Sixty partition, driver-visibility, saved-connection and JDBC-option cases were added. The complete suite ran on the build host; it was not rerun in full on ARM.
-- All 43 packaging-script checks passed and all 204 product modules built successfully. Both archives were freshly extracted and passed their 1,202-entry application manifests.
-- Both real GUIs ran in Kylin Linux Advanced Server V10 (Lance) containers against the same centralized GaussDB 507 ORA database. The x86_64 user space used host instruction translation; ARM64 used native ARM64 user space. Both containers share the host LinuxKit kernel.
+- All 210 Tycho product modules for application build `26.1.5.202611270250` built successfully. GaussDB debugger OSGi tests ran **669 cases: 492 passed, 177 conditionally skipped, zero failures or errors**.
+- All 43 cross-platform packaging checks passed. The Linux x86_64 and ARM64 product manifests contain 1,202 entries each; the Windows x86_64 product manifest contains 1,302 entries. The Release provides a separate SHA-256 for every manifest and binary.
+- Four GaussDB bundles and the shared PostgreSQL, navigator, and debugger bundles have matching versions and byte digests on Windows and Linux. Clean products contain no test plug-ins or test registrations.
+- Against a real centralized GaussDB 507 ORA database, an isolated account first reproduced the old empty Package node while base `gs_package` remained readable and optional `pg_object` was denied. The current Linux x86_64 client then expanded the same Package through the fallback; the Linux ARM64 client also displayed the Package member.
+- A 507 ORA isolated procedure verified completed-debug display of `IN`, `INOUT`, ordinary `OUT`, and cursor `OUT` values, along with separate remaining-transaction rollback and commit paths.
+- The Windows ZIP passed guest-side SHA-256, extraction, and bundled Temurin `21.0.12.1+1-LTS` startup under Windows 11 ARM64 x64 emulation. This is not native x86_64 Windows acceptance of the full GUI, installer, or database workflow.
 
-| Client check in this round | x86_64 | ARM64 |
-| --- | --- | --- |
-| Startup and database connection | Passed | Passed |
-| One GaussDB picker entry, real A/M connections and M capability gates | Passed | Passed |
-| Saved/reopened M option, URL-conflict validation, driver class and JDBC properties | Passed | Passed |
-| Seven-table matrix: RANGE, LIST, HASH, INTERVAL, quoted column name, ordinary table, two-level partition table | Passed | Passed |
-| First-level expansion, Subpartitions entry, editor list and boundaries | Passed | Passed |
-| Leaf hides an empty next-level entry | Passed | Passed |
-| Same connection with cached children: add a subpartition, F5 changes tree and list from 2 to 3 | Passed | Passed |
-| Drop that subpartition, F5 returns tree and list from 3 to 2 | Passed | Passed |
-
-The seven tables' actual metadata, property descriptors and boundaries match line for line. All 451 identically named shared JARs in the two products match byte for byte. ARM coverage in this round is the GUI and metadata smoke comparison above; it does not establish full ARM acceptance of all debugging, Package, or customer virtual-desktop scenarios.
+Partition and connection screenshots in section 8 are retained from the existing R3 GUI acceptance to explain control locations; they were not recaptured in this round. New Linux GUI acceptance for this release focused on low-privilege Package navigation and does not expand the historical partition scope.
 
 ## 10. Current boundaries
 
-- This release provides Kylin V10 x86_64 and ARM64/aarch64 packages. Windows and macOS packages were not built and accepted in this round.
+- This release provides Linux x86_64, Linux ARM64/aarch64, an unsigned Windows x86_64 ZIP, and an unsigned per-user Windows installer. It does not provide a native Windows ARM64 or macOS package.
+- Windows coverage is currently limited to archive, manifest, bundled-Java, and cross-platform bundle-consistency checks. Setup EXE installation/uninstallation, the interactive GUI, and database connectivity were not accepted. A Windows 11 ARM x64-emulation smoke test does not replace native x86_64 Windows or customer-environment acceptance.
 - Object-parameter guidance covers the composite examples above; it does not establish acceptance for every object, array or domain type. ARM coverage in this round is listed in section 9.1. Neither container comparison replaces acceptance on customer hardware, a native Kylin kernel or a virtual desktop.
 - Locally rebuilt Linux native libraries in the package are not digitally signed. Verify integrity with the published SHA-256 digest and product manifest.
 - GaussDB JDBC, `gs_dump`, `gs_restore`, and other native database tools are not distributed with the client.
@@ -312,13 +331,13 @@ java -version
 mvn -v
 mvn -f product/aggregate/pom.xml -Pproduct-dbeaver-ce package \
   -DskipTests=true -Dskip-checkstyle=true -Dspotless.check.skip=true \
-  -DforceContextQualifier=20261105r3 \
-  -Dbuild-timestamp=20261105r3
+  -DforceContextQualifier=202611270250 \
+  -Dbuild-timestamp=202611270250
 ```
 
-The application qualifier is `20261105r3`, and the delivery revision is `20261105-r3`. `-DskipTests=true` packages the product without executing tests. Maven/P2 dependencies must be reachable or available in a complete, matching offline cache; downloading the source alone does not guarantee an automatic offline build.
+The application qualifier is `202611270250`, and the Release tag is `dbeaver-gaussdb-26.1.5-20261204`. `-DskipTests=true` packages the product without executing tests. Maven/P2 dependencies must be reachable or available in a complete, matching offline cache; downloading the source alone does not guarantee an automatic offline build.
 
-The command builds the Java/Eclipse product. Recreating the Kylin archive additionally requires matching native libraries, pinned SWT/Equinox sources, JRE, Node.js 22+, and assembly tools. See `product/community/kylin/README.zh-CN.md` and `THIRD-PARTY-SOURCES.md` in the source. Auditable source and platform build validation do not imply byte-identical rebuilds. Use the linked V1.11 manual for customer operations and the bundled build instructions for source builds.
+The command builds the Java/Eclipse product. Recreating Linux archives additionally requires architecture-matched native libraries, pinned SWT/Equinox sources, a JRE, Node.js 22+, and assembly tools. Windows x86_64 also requires a matching Temurin JRE and NSIS. See `product/community/kylin/README.zh-CN.md`, `product/community/windows/README.md`, and `THIRD-PARTY-SOURCES.md` in the source. Auditable source and platform build validation do not imply byte-identical rebuilds. Use the linked V1.12 manual for customer operations. Older links embedded in unchanged client archives are build-time snapshots; section 3 of this page is canonical for current package downloads, checksums, and source attachments.
 
 ## 12. Licensing
 
