@@ -41,6 +41,7 @@
 | 数据库工具 | ETL | Flink(JDBC Connector) | 3.3.2     | 505.2.0  | 506.0.0    | [使用指南](FlinkConnectorJDBC/3.3.x/README.md)          |
 | 数据库工具 | ETL | Flink(JDBC Connector) | 4.0.1     | 505.2.0  | 506.0.0    | [使用指南](FlinkConnectorJDBC/4.0.x/README.md)          |
 | 数据库工具 | ETL | Flink(CDC Connector)  | 2.4.x     | 507.0.0  | 507.0.0    | [使用指南](https://github.com/huaweicloud-samples/database-gaussdb-flink-connector-jdbc/blob/master-dev/flink-connector-gaussdb-cdc-2.4.x/README.md) |
+| 数据库工具 | ETL | Flink CDC（HCS 透明多写专用） | 2.3.0 | 508.0.T1 | 507.0.0.b071 CloudNative JDK8 | [实例前置操作与使用指南](https://github.com/huaweicloud-samples/database-gaussdb-flink-connector-jdbc/blob/v0.1.0-hcs-cdc23-transparent-multi-write.20261218.2/flink-connector-gaussdb-cdc-2.3-transparent-multi-write/README.md) |
 | 中间件 | 分布式任务 | DolphinScheduler      | 3.1.4     | 505.2.0  | 506.0.0    | [使用指南](DolphinScheduler/README.md)                  |
 | 中间件 | 分布式任务 | ElasticJob            | 3.1.0     | 505.2.0  | 506.0.0    | [使用指南](Elasticjob/3.1.0/README.md)                  |
 | AI | 向量检索 | LlamaIndex-GaussDB    | 0.1.0 | 505.2.0  |            | [使用指南](./LlamaIndex-GaussDB/0.1.0/README.md) |
