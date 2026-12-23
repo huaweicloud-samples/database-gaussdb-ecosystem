@@ -40,6 +40,7 @@ This project aggregates comprehensive information about the GaussDB open-source 
 | Database Tools | ETL | Flink(JDBC Connector) | 3.3.2            | 505.2.0  | 506.0.0    | [Usage Guide](FlinkConnectorJDBC/3.3.x/README_en.md) |
 | Database Tools | ETL | Flink(JDBC Connector) | 4.0.1            | 505.2.0  | 506.0.0    | [Usage Guide](FlinkConnectorJDBC/4.0.x/README_en.md) |
 | Database Tools | ETL | Flink(CDC Connector)  | 2.4.x            | 507.0.0  | 507.0.0    | [Usage Guide](https://github.com/huaweicloud-samples/database-gaussdb-flink-connector-jdbc/blob/master-dev/flink-connector-gaussdb-cdc-2.4.x/README.md) |
+| Database Tools | ETL | Flink CDC (HCS transparent multi-write only) | 2.3.0 | 508.0.T1 | 507.0.0.b071 CloudNative JDK8 | [Instance prerequisites and usage (Chinese)](https://github.com/huaweicloud-samples/database-gaussdb-flink-connector-jdbc/blob/v0.1.0-hcs-cdc23-transparent-multi-write.20261218.2/flink-connector-gaussdb-cdc-2.3-transparent-multi-write/README.md) |
 | Middleware | Distributed Tasks | ElasticJob          | 3.1.0            | 505.2.0  | 506.0.0    | [Usage Guide](Elasticjob/3.1.0/README_en.md)        |
 | AI | Vector Search | LlamaIndex-GaussDB    | 0.1.0            | 505.2.0  |            | [Usage Guide](./LlamaIndex-GaussDB/0.1.0/README_en.md) |
 | AI | Vector Search | LangChain-GaussDB     | 0.1.0            | 505.2.0  |            | [Usage Guide](./LangChain-GaussDB/0.1.0/README_en.md) |
